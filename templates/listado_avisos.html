@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Listado de Avisos{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Listado de Avisos de Adopción</h2>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Fecha Ingreso</th>
+                <th>Comuna</th>
+                <th>Tipo</th>
+                <th>Cantidad</th>
+                <th>Edad</th>
+                <th>Publicador</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for aviso in paginacion.items %}
+            <tr style="cursor: pointer;" onclick='window.location="{{ url_for("ver_aviso", aviso_id=aviso.id) }}"'>
+                <td>{{ aviso.fecha_ingreso.strftime('%d-%m-%Y') }}</td>
+                <td>{{ aviso.comuna.nombre }}</td>
+                <td>{{ aviso.tipo.capitalize() }}</td>
+                <td>{{ aviso.cantidad }}</td>
+                <td>{{ aviso.edad }} {% if aviso.unidad_medida == 'a' %}Año(s){% else %}Mes(es){% endif %}</td>
+                <td>{{ aviso.nombre }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="text-center">No hay avisos para mostrar.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<nav aria-label="Navegación de avisos">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if not paginacion.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('listado_avisos', page=paginacion.prev_num) }}">Anterior</a>
+        </li>
+
+        {% for page_num in paginacion.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+            {% if page_num %}
+                <li class="page-item {% if page_num == paginacion.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('listado_avisos', page=page_num) }}">{{ page_num }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+
+        <li class="page-item {% if not paginacion.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('listado_avisos', page=paginacion.next_num) }}">Siguiente</a>
+        </li>
+    </ul>
+</nav>
+
+{% endblock %}

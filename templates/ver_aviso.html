@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle de Aviso #{{ aviso.id }}{% endblock %}
+
+{% block content %}
+
+<div class="card my-4">
+    <div class="card-header bg-info text-white">
+        <h2>Detalle de Adopción: {{ aviso.cantidad }} {{ aviso.tipo.capitalize() }}{% if aviso.cantidad > 1 %}s{% endif %}</h2>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-8">
+                <h4 class="mb-3">Fotos</h4>
+                {% if aviso.fotos %}
+                    <div id="carouselFotos" class="carousel slide" data-bs-ride="carousel">
+                        <div class="carousel-inner">
+                            {% for foto in aviso.fotos %}
+                            <div class="carousel-item {% if loop.first %}active{% endif %}">
+                                <img src="{{ url_for('uploaded_file', filename=foto.ruta_archivo) }}" class="d-block w-100 rounded" alt="Foto de la mascota" style="max-height: 500px; object-fit: cover;">
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if aviso.fotos|length > 1 %}
+                            <button class="carousel-control-prev" type="button" data-bs-target="#carouselFotos" data-bs-slide="prev">
+                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Anterior</span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#carouselFotos" data-bs-slide="next">
+                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Siguiente</span>
+                            </button>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No hay fotos para este aviso.</p>
+                {% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <h4 class="mb-3">Información General</h4>
+                <ul class="list-group mb-4">
+                    <li class="list-group-item"><b>Tipo:</b> {{ aviso.tipo.capitalize() }}</li>
+                    <li class="list-group-item"><b>Cantidad:</b> {{ aviso.cantidad }}</li>
+                    <li class="list-group-item"><b>Edad:</b> {{ aviso.edad }} {% if aviso.unidad_medida == 'a' %}Año(s){% else %}Mes(es){% endif %}</li>
+                    <li class="list-group-item"><b>Comuna:</b> {{ aviso.comuna.nombre }}</li>
+                    <li class="list-group-item"><b>Sector:</b> {{ aviso.sector or 'No especificado' }}</li>
+                    <li class="list-group-item"><b>Disponible desde:</b> {{ aviso.fecha_entrega.strftime('%d-%m-%Y %H:%M') }}</li>
+                    <li class="list-group-item"><b>Publicado el:</b> {{ aviso.fecha_ingreso.strftime('%d-%m-%Y %H:%M') }}</li>
+                </ul>
+                
+                <h4 class="mb-3">Datos de Contacto</h4>
+                <ul class="list-group">
+                    <li class="list-group-item"><b>Nombre:</b> {{ aviso.nombre }}</li>
+                    <li class="list-group-item"><b>Email:</b> {{ aviso.email }}</li>
+                    {% if aviso.celular %}
+                    <li class="list-group-item"><b>Celular:</b> {{ aviso.celular }}</li>
+                    {% endif %}
+                    {% for contacto in aviso.contactos_rrss %}
+                    <li class="list-group-item"><b>{{ contacto.nombre.capitalize() }}:</b> {{ contacto.identificador }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12">
+                <h4>Descripción Adicional</h4>
+                <p>{{ aviso.descripcion or 'No se proporcionó una descripción detallada.' }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card-footer text-end">
+        <a href="{{ url_for('listado_avisos') }}" class="btn btn-secondary">Volver al Listado</a>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Volver a la Portada</a>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    var carousel = new bootstrap.Carousel(document.getElementById('carouselFotos'), {
+        interval: false
+    });
+</script>
+{% endblock %}

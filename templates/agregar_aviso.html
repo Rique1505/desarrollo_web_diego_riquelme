@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Agregar Aviso de Adopción{% endblock %}
+
+{% block content %}
+
+<h2>Agregar Nuevo Aviso de Adopción</h2>
+<p>Completa el siguiente formulario para publicar un nuevo aviso.</p>
+
+<form method="POST" action="{{ url_for('agregar_aviso') }}" id="formAviso" novalidate enctype="multipart/form-data">
+    
+    <fieldset class="mb-4 p-3 border rounded">
+        <legend class="w-auto px-2 h6">¿Dónde?</legend>
+        <div class="mb-3">
+            <label for="region" class="form-label">Región</label>
+            <select class="form-select" id="region" name="region">
+                <option value="">Seleccione una región</option>
+                {% for region in regiones %}
+                <option value="{{ region.id }}" {% if form_data.get('region')|int == region.id %}selected{% endif %}>{{ region.nombre }}</option>
+                {% endfor %}
+            </select>
+            <div class="form-text text-danger" data-error-for="region"></div>
+        </div>
+        <div class="mb-3">
+            <label for="comuna" class="form-label">Comuna</label>
+            <select class="form-select" id="comuna" name="comuna" {% if not form_data.get('region') %}disabled{% endif %}>
+                <option value="">Seleccione una región primero</option>
+                </select>
+            <div class="form-text text-danger" data-error-for="comuna"></div>
+        </div>
+        <div class="mb-3">
+            <label for="sector" class="form-label">Sector (opcional)</label>
+            <input type="text" class="form-control" id="sector" name="sector" maxlength="100" value="{{ form_data.get('sector', '') }}">
+            <div class="form-text text-danger" data-error-for="sector"></div>
+        </div>
+    </fieldset>
+
+    <fieldset class="mb-4 p-3 border rounded">
+        <legend class="w-auto px-2 h6">¿Contacto de esta publicación?</legend>
+        <div class="mb-3">
+            <label for="nombre" class="form-label">Nombre</label>
+            <input type="text" class="form-control" id="nombre" name="nombre" minlength="3" maxlength="200" value="{{ form_data.get('nombre', '') }}">
+            <div class="form-text text-danger" data-error-for="nombre"></div>
+        </div>
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" class="form-control" id="email" name="email" maxlength="100" value="{{ form_data.get('email', '') }}">
+            <div class="form-text text-danger" data-error-for="email"></div>
+        </div>
+        <div class="mb-3">
+            <label for="celular" class="form-label">Número de Celular (opcional)</label>
+            <input type="tel" class="form-control" id="celular" name="celular" placeholder="+569.12345678" value="{{ form_data.get('celular', '') }}">
+            <div class="form-text text-danger" data-error-for="celular"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Contactar por (opcional, máximo 5)</label>
+            <div id="redesContainer"></div>
+            <div class="form-text text-danger" data-error-for="redes"></div>
+            <button type="button" id="agregarRed" class="btn btn-secondary btn-sm mt-2">Agregar otra red</button>
+        </div>
+    </fieldset>
+
+    <fieldset class="mb-4 p-3 border rounded">
+        <legend class="w-auto px-2 h6">¿Qué mascota ofrece en adopción?</legend>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="tipo_mascota" class="form-label">Tipo</label>
+                <select class="form-select" id="tipo_mascota" name="tipo_mascota">
+                    <option value="">Seleccione tipo</option>
+                    <option value="gato" {% if form_data.get('tipo_mascota') == 'gato' %}selected{% endif %}>Gato</option>
+                    <option value="perro" {% if form_data.get('tipo_mascota') == 'perro' %}selected{% endif %}>Perro</option>
+                </select>
+                <div class="form-text text-danger" data-error-for="tipo_mascota"></div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="cantidad" class="form-label">Cantidad</label>
+                <input type="number" class="form-control" id="cantidad" name="cantidad" min="1" value="{{ form_data.get('cantidad', '') }}">
+                <div class="form-text text-danger" data-error-for="cantidad"></div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="edad" class="form-label">Edad</label>
+                <input type="number" class="form-control" id="edad" name="edad" min="1" value="{{ form_data.get('edad', '') }}">
+                <div class="form-text text-danger" data-error-for="edad"></div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="unidad_medida_edad" class="form-label">Unidad de Medida</label>
+                <select class="form-select" id="unidad_medida_edad" name="unidad_medida_edad">
+                    <option value="">Seleccione unidad</option>
+                    <option value="meses" {% if form_data.get('unidad_medida_edad') == 'meses' %}selected{% endif %}>Meses</option>
+                    <option value="años" {% if form_data.get('unidad_medida_edad') == 'años' %}selected{% endif %}>Años</option>
+                </select>
+                <div class="form-text text-danger" data-error-for="unidad_medida_edad"></div>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="fecha_disponible" class="form-label">Fecha disponible para entrega</label>
+            <input type="datetime-local" class="form-control" id="fecha_disponible" name="fecha_disponible" value="{{ form_data.get('fecha_disponible', fecha_default) }}">
+            <div class="form-text text-danger" data-error-for="fecha_disponible"></div>
+        </div>
+        <div class="mb-3">
+            <label for="descripcion" class="form-label">Descripción (opcional)</label>
+            <textarea class="form-control" id="descripcion" name="descripcion" rows="5">{{ form_data.get('descripcion', '') }}</textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Foto(s) (mínimo 1, máximo 5)</label>
+            <div id="fotosContainer"></div>
+            <div class="form-text text-danger" data-error-for="fotos"></div>
+            <button type="button" id="agregarFoto" class="btn btn-secondary btn-sm mt-2">Agregar otra foto</button>
+        </div>
+    </fieldset>
+
+    <div class="d-grid gap-2">
+      <button type="submit" class="btn btn-primary btn-lg">Agregar este aviso de adopción</button>
+    </div>
+</form>
+
+<div id="confirmBackdrop">
+    <div id="confirmModal" class="card">
+        <div class="card-body">
+            <h5 class="card-title">Confirmación</h5>
+            <p class="card-text">¿Está seguro que desea agregar este aviso de adopción?</p>
+            <button id="confirmYes" class="btn btn-primary">Sí, estoy seguro</button>
+            <button id="confirmNo" class="btn btn-secondary">No, quiero volver al formulario</button>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const API_COMUNAS_URL = "{{ url_for('api_comunas', region_id=0) }}".replace(/0$/, '');
+  const COMUNA_SELECCIONADA = "{{ form_data.get('comuna')|default('') }}";
+</script>
+<script src="{{ url_for('static', filename='js/validations.js') }}"></script>
+
+
+
+{% endblock %}
