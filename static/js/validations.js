@@ -8,7 +8,6 @@ const setError = (field, msg) => {
 };
 const clearErrors = () => $$( '[data-error-for]' ).forEach(el => el.textContent = "");
 
-// ------- COMUNAS POR REGIÓN (API) -------
 async function cargarComunas(regionId, preseleccion="") {
   const comunaSel = $('#comuna');
   if (!regionId) {
@@ -37,7 +36,7 @@ async function cargarComunas(regionId, preseleccion="") {
   }
 }
 
-// ------- REDES DINÁMICAS -------
+//  REDES DINÁMICAS
 const MAX_REDES = 5;
 function filaRed() {
   const row = document.createElement('div');
@@ -90,7 +89,7 @@ function initRedes() {
   // fila inicial si está vacío
   if ($$('.row', cont).length === 0) cont.appendChild(filaRed());
 }
-// ------- FOTOS DINÁMICAS -------
+// FOTOS DINÁMICAS 
 const MAX_FOTOS = 5;
 function inputFoto() {
   const wrap = document.createElement('div');
@@ -120,7 +119,7 @@ function initFotos() {
   if ($$('input[name="foto"]', cont).length === 0) cont.appendChild(inputFoto());
 }
 
-// ------- VALIDACIONES -------
+//VALIDACIONES
 function validar() {
   clearErrors();
   let ok = true;
@@ -183,7 +182,7 @@ function validar() {
   return ok;
 }
 
-// ------- CONFIRMACIÓN Y SUBMIT -------
+// CONFIRMACIÓN Y SUBMIT 
 function initFormulario() {
   // API comunas
  const regionSel = document.getElementById('region'); 

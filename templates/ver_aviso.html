@@ -1,88 +1,182 @@
 {% extends "base.html" %}
 
-{% block title %}Detalle de Aviso #{{ aviso.id }}{% endblock %}
+{% block title %}Detalle de Aviso: {{ aviso.tipo.capitalize() }}{% endblock %}
 
 {% block content %}
 
-<div class="card my-4">
-    <div class="card-header bg-info text-white">
-        <h2>Detalle de Adopción: {{ aviso.cantidad }} {{ aviso.tipo.capitalize() }}{% if aviso.cantidad > 1 %}s{% endif %}</h2>
-    </div>
+<h2>Detalle de Adopción</h2>
+
+<div class="card mb-4">
     <div class="card-body">
+        <h3 class="card-title">Mascota(s) en {{ aviso.comuna.nombre }}</h3>
+        
         <div class="row">
             <div class="col-md-8">
-                <h4 class="mb-3">Fotos</h4>
-                {% if aviso.fotos %}
-                    <div id="carouselFotos" class="carousel slide" data-bs-ride="carousel">
-                        <div class="carousel-inner">
-                            {% for foto in aviso.fotos %}
-                            <div class="carousel-item {% if loop.first %}active{% endif %}">
-                                <img src="{{ url_for('uploaded_file', filename=foto.ruta_archivo) }}" class="d-block w-100 rounded" alt="Foto de la mascota" style="max-height: 500px; object-fit: cover;">
-                            </div>
-                            {% endfor %}
-                        </div>
-                        {% if aviso.fotos|length > 1 %}
-                            <button class="carousel-control-prev" type="button" data-bs-target="#carouselFotos" data-bs-slide="prev">
-                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                <span class="visually-hidden">Anterior</span>
-                            </button>
-                            <button class="carousel-control-next" type="button" data-bs-target="#carouselFotos" data-bs-slide="next">
-                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                                <span class="visually-hidden">Siguiente</span>
-                            </button>
-                        {% endif %}
-                    </div>
-                {% else %}
-                    <p class="text-muted">No hay fotos para este aviso.</p>
+                <p><strong>Publicado por:</strong> {{ aviso.nombre }}</p>
+                <p><strong>Tipo:</strong> {{ aviso.tipo.capitalize() }} (Cantidad: {{ aviso.cantidad }})</p>
+                <p><strong>Edad:</strong> {{ aviso.edad }} {% if aviso.unidad_medida == 'a' %}Año(s){% else %}Mes(es){% endif %}</p>
+                <p><strong>Ubicación:</strong> {{ aviso.comuna.nombre }}{% if aviso.sector %}, Sector {{ aviso.sector }}{% endif %} ({{ aviso.comuna.region.nombre }})</p>
+                <p><strong>Disponible desde:</strong> {{ aviso.fecha_entrega.strftime('%d-%m-%Y a las %H:%M') }}</p>
+                
+                {% if aviso.descripcion %}
+                    <p><strong>Descripción:</strong></p>
+                    <p style="white-space: pre-line;">{{ aviso.descripcion }}</p>
+                {% endif %}
+
+                <h5 class="mt-4">Contacto</h5>
+                <p><strong>Email:</strong> {{ aviso.email }}</p>
+                {% if aviso.celular %}
+                    <p><strong>Celular:</strong> {{ aviso.celular }}</p>
+                {% endif %}
+                
+                {% if aviso.contactos_rrss %}
+                    <ul class="list-group">
+                    {% for red in aviso.contactos_rrss %}
+                        <li class="list-group-item">{{ red.nombre.capitalize() }}: {{ red.identificador }}</li>
+                    {% endfor %}
+                    </ul>
                 {% endif %}
             </div>
-
+            
             <div class="col-md-4">
-                <h4 class="mb-3">Información General</h4>
-                <ul class="list-group mb-4">
-                    <li class="list-group-item"><b>Tipo:</b> {{ aviso.tipo.capitalize() }}</li>
-                    <li class="list-group-item"><b>Cantidad:</b> {{ aviso.cantidad }}</li>
-                    <li class="list-group-item"><b>Edad:</b> {{ aviso.edad }} {% if aviso.unidad_medida == 'a' %}Año(s){% else %}Mes(es){% endif %}</li>
-                    <li class="list-group-item"><b>Comuna:</b> {{ aviso.comuna.nombre }}</li>
-                    <li class="list-group-item"><b>Sector:</b> {{ aviso.sector or 'No especificado' }}</li>
-                    <li class="list-group-item"><b>Disponible desde:</b> {{ aviso.fecha_entrega.strftime('%d-%m-%Y %H:%M') }}</li>
-                    <li class="list-group-item"><b>Publicado el:</b> {{ aviso.fecha_ingreso.strftime('%d-%m-%Y %H:%M') }}</li>
-                </ul>
-                
-                <h4 class="mb-3">Datos de Contacto</h4>
-                <ul class="list-group">
-                    <li class="list-group-item"><b>Nombre:</b> {{ aviso.nombre }}</li>
-                    <li class="list-group-item"><b>Email:</b> {{ aviso.email }}</li>
-                    {% if aviso.celular %}
-                    <li class="list-group-item"><b>Celular:</b> {{ aviso.celular }}</li>
-                    {% endif %}
-                    {% for contacto in aviso.contactos_rrss %}
-                    <li class="list-group-item"><b>{{ contacto.nombre.capitalize() }}:</b> {{ contacto.identificador }}</li>
+                <h5>Fotos</h5>
+                {% if aviso.fotos %}
+                    {% for foto in aviso.fotos %}
+                        <img src="{{ url_for('uploaded_file', filename=foto.ruta_archivo) }}" alt="Foto de {{ aviso.tipo }}" class="img-fluid img-thumbnail mb-2">
                     {% endfor %}
-                </ul>
+                {% else %}
+                    <p class="text-muted">No hay fotos disponibles.</p>
+                {% endif %}
             </div>
         </div>
-
-        <div class="row mt-4">
-            <div class="col-12">
-                <h4>Descripción Adicional</h4>
-                <p>{{ aviso.descripcion or 'No se proporcionó una descripción detallada.' }}</p>
-            </div>
-        </div>
-    </div>
-    
-    <div class="card-footer text-end">
-        <a href="{{ url_for('listado_avisos') }}" class="btn btn-secondary">Volver al Listado</a>
-        <a href="{{ url_for('index') }}" class="btn btn-primary">Volver a la Portada</a>
     </div>
 </div>
+
+<hr>
+<h3>Comentarios</h3>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">Agregar un comentario</h5>
+        <form id="form-comentario">
+            <div class="mb-3">
+                <label for="comentario-nombre" class="form-label">Tu Nombre</label>
+                <input type="text" class="form-control" id="comentario-nombre" name="nombre" maxlength="80">
+            </div>
+            <div class="mb-3">
+                <label for="comentario-texto" class="form-label">Comentario</label>
+                <textarea class="form-control" id="comentario-texto" name="texto" rows="4" cols="50"></textarea>
+            </div>
+            <div id="error-comentario" class="alert alert-danger d-none" role="alert"></div>
+            <button type="submit" class="btn btn-primary">Agregar comentario</button>
+        </form>
+    </div>
+</div>
+
+<div id="lista-comentarios">
+    <p>Cargando comentarios...</p>
+</div>
+
+<a href="{{ url_for('index') }}" class="btn btn-secondary mt-3">Volver a la Portada</a>
 
 {% endblock %}
 
 {% block scripts %}
 <script>
-    var carousel = new bootstrap.Carousel(document.getElementById('carouselFotos'), {
-        interval: false
+document.addEventListener('DOMContentLoaded', () => {
+    const avisoId = {{ aviso.id }};
+    const form = document.getElementById('form-comentario');
+    const listaComentarios = document.getElementById('lista-comentarios');
+    const errorContainer = document.getElementById('error-comentario');
+
+    // 1. FUNCIÓN PARA CARGAR COMENTARIOS (GET)
+    async function cargarComentarios() {
+        try {
+            const response = await fetch(`/api/aviso/${avisoId}/comentarios`);
+            if (!response.ok) throw new Error('No se pudieron cargar los comentarios.');
+            const comentarios = await response.json();
+
+            listaComentarios.innerHTML = ''; // Limpiar
+            if (comentarios.length === 0) {
+                listaComentarios.innerHTML = '<p class="text-muted">No hay comentarios aún. ¡Sé el primero!</p>';
+            } else {
+                comentarios.forEach(c => {
+                    const div = document.createElement('div');
+                    div.className = 'card mb-3';
+                    div.innerHTML = `
+                        <div class="card-body">
+                            <p class="card-text">${c.texto}</p>
+                            <footer class="blockquote-footer">
+                                ${c.nombre} <cite title="Fecha">(${c.fecha})</cite>
+                            </footer>
+                        </div>
+                    `;
+                    listaComentarios.appendChild(div);
+                });
+            }
+        } catch (error) {
+            listaComentarios.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+        }
+    }
+
+    // 2. FUNCIÓN PARA ENVIAR COMENTARIO (POST) 
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorContainer.classList.add('d-none'); // Ocultar error previo
+
+        const nombre = form.nombre.value.trim();
+        const texto = form.texto.value.trim();
+
+        // Validación lado cliente
+        if (nombre.length < 3 || nombre.length > 80) {
+            mostrarError('El nombre debe tener entre 3 y 80 caracteres.');
+            return;
+        }
+        if (texto.length < 5) {
+            mostrarError('El comentario debe tener al menos 5 caracteres.');
+            return;
+        }
+
+        const btn = form.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        btn.textContent = 'Enviando...';
+
+        try {
+            const response = await fetch(`/api/aviso/${avisoId}/comentarios`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ nombre, texto }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                // Error de validación del servidor
+                throw new Error(data.error || 'Error desconocido del servidor.');
+            }
+
+            // Éxito
+            form.reset(); // Limpiar formulario
+            cargarComentarios(); // Recargar la lista de comentarios
+
+        } catch (error) {
+            mostrarError(error.message);
+        } finally {
+            // Reactivar botón
+            btn.disabled = false;
+            btn.textContent = 'Agregar comentario';
+        }
     });
+
+    function mostrarError(mensaje) {
+        errorContainer.textContent = mensaje;
+        errorContainer.classList.remove('d-none');
+    }
+
+    // Carga inicial de comentarios
+    cargarComentarios();
+});
 </script>
 {% endblock %}

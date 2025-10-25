@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Estadísticas de Adopción{% endblock %}
+
+{% block content %}
+<h2>Estadísticas de Adopción</h2>
+<p>Visualización de los datos de avisos ingresados al sistema.</p>
+
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Avisos de adopción por día</h5>
+                <div id="chartAvisosPorDia" class="chart-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Total avisos por tipo de mascota</h5>
+                <div id="chartAvisosPorTipo" class="chart-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Avisos por mes (Gato vs Perro)</h5>
+                <div id="chartAvisosPorMes" class="chart-container"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="{{ url_for('index') }}" class="btn btn-primary mt-3">Volver a la Portada</a>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    
+    // GRÁFICO 1: LÍNEAS (AVISOS POR DÍA)
+    fetch("{{ url_for('api_stats_dia') }}")
+        .then(res => res.json())
+        .then(data => {
+            // Procesar datos para Highcharts
+            const labels = data.map(d => d.fecha);
+            const valores = data.map(d => d.cantidad);
+
+            Highcharts.chart('chartAvisosPorDia', {
+                chart: { type: 'line' },
+                title: { text: null }, 
+                xAxis: {
+                    categories: labels,
+                    title: { text: 'Fecha' }
+                },
+                yAxis: {
+                    title: { text: 'Cantidad de Avisos' },
+                    allowDecimals: false // No permitir decimales en el eje Y
+                },
+                series: [{
+                    name: 'Avisos por Día',
+                    data: valores
+                }],
+                legend: { enabled: false }
+            });
+        });
+
+    // GRÁFICO 2: TORTA (AVISOS POR TIPO)
+    fetch("{{ url_for('api_stats_tipo') }}")
+        .then(res => res.json())
+        .then(data => {
+            // Procesar datos para Highcharts
+            const pieData = data.map(d => ({
+                name: d.tipo,
+                y: d.cantidad
+            }));
+
+            Highcharts.chart('chartAvisosPorTipo', {
+                chart: { type: 'pie' },
+                title: { text: null },
+                tooltip: {
+                    pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b> ({point.y} avisos)'
+                },
+                plotOptions: {
+                    pie: {
+                        allowPointSelect: true,
+                        cursor: 'pointer',
+                        dataLabels: {
+                            enabled: true,
+                            format: '<b>{point.name}</b>: {point.percentage:.1f} %'
+                        }
+                    }
+                },
+                series: [{
+                    name: 'Avisos',
+                    colorByPoint: true,
+                    data: pieData
+                }]
+            });
+        });
+
+    //  GRÁFICO 3: BARRAS (AVISOS POR MES Y TIPO)
+    fetch("{{ url_for('api_stats_mes') }}")
+        .then(res => res.json())
+        .then(data => {
+            const mesesLabels = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            const gatosData = [];
+            const perrosData = [];
+
+            // Preparamos los datos para los 12 meses
+            for (let i = 1; i <= 12; i++) {
+                const mesData = data[i] || { gato: 0, perro: 0 };
+                gatosData.push(mesData.gato);
+                perrosData.push(mesData.perro);
+            }
+
+            Highcharts.chart('chartAvisosPorMes', {
+                chart: { type: 'bar' }, // Gráfico de barras
+                title: { text: null },
+                xAxis: {
+                    categories: mesesLabels,
+                    title: { text: 'Mes' }
+                },
+                yAxis: {
+                    min: 0,
+                    title: { text: 'Cantidad de Avisos' },
+                    allowDecimals: false
+                },
+                legend: {
+                    reversed: true 
+                },
+                plotOptions: {
+                    series: {
+                        stacking: 'normal'
+                    }
+                },
+                series: [
+                    {
+                        name: 'Gatos',
+                        data: gatosData,
+                        color: 'rgb(255, 99, 132)' // Color rosa
+                    }, 
+                    {
+                        name: 'Perros',
+                        data: perrosData,
+                        color: 'rgb(54, 162, 235)' // Color azul
+                    }
+                ]
+            });
+        });
+});
+</script>
+{% endblock %}
